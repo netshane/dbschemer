@@ -66,13 +66,14 @@ output="./docs/db/sample2"
 
 ```sh
 # export the database configured as [databases.<database_name>]
-dbschemer export <database_name> [--file <config_file>] [--row-count]
+dbschemer export [<database_name>] [--file <config_file>] [--row-count]
 
 # create a config file in the current directory
 dbschemer init
 ```
 
 - `--file` defaults to `./.dbschemer.toml`.
+- `<database_name>` may be omitted when the config file holds exactly one database.
 - `--row-count` includes table row counts (JSON, README, schema and table files). They are
   left out by default so the output only changes when the schema changes.
 - `output` is resolved relative to the directory that holds the config file (not the
@@ -88,7 +89,9 @@ dbschemer init
 - Connection failures print a short message with the likely cause (DNS, timeout, login
   failed, ...) and the raw driver error. Pass the global `--traceback` flag
   (`dbschemer --traceback export <name>`) to also print the full Python traceback.
-- SQL Server only. Running the export twice against an unchanged schema gives identical files.
+- Supports SQL Server, PostgreSQL and MySQL (PostgreSQL and MySQL queries are not yet verified
+  against a live server). Running the export twice against an unchanged schema gives identical
+  files.
 
 Output layout (written directly into `output`):
 

@@ -169,3 +169,20 @@ def test_user_env_var_accepted(tmp_path):
         write(tmp_path / "c.toml", FIELDS + 'user_env_var="U"\n')
     )
     assert config.get("a").user_env_var == "U"
+
+
+@pytest.mark.unit
+def test_default_name_single_database(tmp_path):
+    path = write(
+        tmp_path / "c.toml", '[databases.a]\nconnection_string="x"\noutput="o"\n'
+    )
+    assert DbschemerConfig.load(path).default_name() == "a"
+
+
+@pytest.mark.unit
+def test_default_name_requires_exactly_one(tmp_path):
+    config = DbschemerConfig.load(write(tmp_path / "c.toml", VALID.format(abs="/x")))
+    with pytest.raises(KeyError, match=r"configured: abs, main"):
+        config.default_name()
+    with pytest.raises(KeyError, match=r"configured: none"):
+        DbschemerConfig().default_name()

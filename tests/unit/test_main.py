@@ -77,7 +77,8 @@ def test_env_rejects_unknown_value(runner, settings_file):
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "args,expected", [(["init", "--help"], "--force"), (["export"], "DATABASE")]
+    "args,expected",
+    [(["init", "--help"], "--force"), (["export", "--bogus"], "No such option")],
 )
 def test_help_and_usage_errors_do_not_load_settings(
     runner, isolated_cwd, args, expected
@@ -291,6 +292,25 @@ def test_export_unknown_database(runner, export_env):
     assert result.exit_code == 1
     assert "Database 'other' is not configured" in result.output
     assert "(configured: db)" in result.output
+
+
+@pytest.mark.unit
+def test_export_defaults_to_only_database(runner, export_env, isolated_cwd):
+    result = runner.invoke(cli, ["export"])
+    assert result.exit_code == 0, result.output
+    assert "Exported db to" in result.output
+
+
+@pytest.mark.unit
+def test_export_without_name_needs_single_database(runner, export_env, isolated_cwd):
+    (isolated_cwd / ".dbschemer.toml").write_text(
+        EXPORT_CONFIG + EXPORT_CONFIG.replace("[databases.db]", "[databases.db2]")
+    )
+    result = runner.invoke(cli, ["export"])
+    assert result.exit_code == 1
+    assert "No database name given" in result.output
+    assert "(configured: db, db2)" in result.output
+    assert export_env["calls"] == []
 
 
 @pytest.mark.unit
