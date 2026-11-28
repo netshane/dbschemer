@@ -19,7 +19,7 @@ def _safe_server(connection_string: str) -> str:
 
 
 @click.command("export")
-@click.argument("database_name")
+@click.argument("database_name", required=False)
 @click.option(
     "--file",
     "file",
@@ -36,15 +36,20 @@ def _safe_server(connection_string: str) -> str:
 )
 @pass_factory
 def export_command(
-    factory: ServiceFactory, database_name: str, file: Path, row_count: bool
+    factory: ServiceFactory, database_name: str | None, file: Path, row_count: bool
 ) -> None:
-    """Export the schema of DATABASE_NAME (a [databases.<name>] in the config)."""
+    """Export the schema of DATABASE_NAME (a [databases.<name>] in the config).
+
+    DATABASE_NAME may be omitted when the config holds exactly one database.
+    """
     try:
         config = DbschemerConfig.load(file)
+        if database_name is None:
+            database_name = config.default_name()
         connection_string = build_connection(config.get(database_name))
     except ConfigError as e:
         raise click.ClickException(str(e)) from e
-    except KeyError as e:  # unknown database name (only config.get raises it)
+    except KeyError as e:  # unknown/ambiguous name (config.get/default_name)
         raise click.ClickException(str(e.args[0])) from e
     try:
         service = factory.create_export_service(config, database_name, row_count)

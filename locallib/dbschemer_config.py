@@ -116,6 +116,16 @@ class DbschemerConfig(BaseModel):
             )
         return db
 
+    def default_name(self) -> str:
+        """The only configured database; ``KeyError`` if there are zero or several."""
+        if len(self.databases) == 1:
+            return next(iter(self.databases))
+        configured = ", ".join(sorted(self.databases)) or "none"
+        raise KeyError(
+            f"No database name given and {self.path} does not configure exactly "
+            f"one database (configured: {configured})"
+        )
+
     def resolve_output(self, name: str) -> Path:
         """The output directory, relative paths resolved against ``base_dir``."""
         output = self.get(name).output
