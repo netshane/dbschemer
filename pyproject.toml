@@ -2,7 +2,7 @@
 # The project name is defined here only: it is the app name used for logging
 # (AppSettings.appname). To rename, change it and the [project.scripts] key.
 name = "dbschemer"
-version = "0.1.0"
+version = "0.2.0"
 description = "A tool for dumping database schemas for use by LLM agents."
 readme = "README.md"
 requires-python = ">=3.13"
